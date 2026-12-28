@@ -10,6 +10,7 @@ import { initTabs } from './tabs';
 import { initCalculator } from './calculator-ui';
 import { initParetoTableListeners } from './pareto-table';
 import { initScreening } from './screening-ui';
+import { initBuyVsRent } from './buy-vs-rent-ui';
 import { initPWA } from './pwa';
 
 initSharedState();
@@ -17,4 +18,5 @@ initTabs();
 initCalculator();
 initParetoTableListeners();
 initScreening();
+initBuyVsRent();
 initPWA();

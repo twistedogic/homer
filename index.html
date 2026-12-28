@@ -29,6 +29,7 @@
       <button class="tab-btn active" role="tab" aria-selected="true" data-tab="calculator">Calculator</button>
       <button class="tab-btn" role="tab" aria-selected="false" data-tab="screening">Screening</button>
       <button class="tab-btn" role="tab" aria-selected="false" data-tab="optimize">Optimize</button>
+      <button class="tab-btn" role="tab" aria-selected="false" data-tab="buyvsrent">Buy vs Rent</button>
     </nav>
 
     <!-- Calculator Tab Panel -->
@@ -41,32 +42,32 @@
               <legend>Property</legend>
               <div class="form-group">
                 <label for="price">Price (M HKD)</label>
-                <input type="number" id="price" step="0.1" placeholder="3.5" value="3.5" data-shared="price">
+                <input type="number" id="price" step="0.1" placeholder="3.5" value="3.5">
                 <span class="error-msg">Must be greater than 0</span>
               </div>
               <div class="form-group">
                 <label for="size">Size (sq ft)</label>
-                <input type="number" id="size" placeholder="200" value="200" data-shared="size">
+                <input type="number" id="size" placeholder="200" value="200">
                 <span class="error-msg">Must be greater than 0</span>
               </div>
               <div class="form-group">
                 <label for="rentSqft">Rent/sqft (HKD/mo)</label>
-                <input type="number" id="rentSqft" step="0.01" placeholder="40" value="40" data-shared="rentSqft">
+                <input type="number" id="rentSqft" step="0.01" placeholder="40" value="40">
                 <span class="error-msg">Must be greater than 0</span>
               </div>
               <div class="form-group">
                 <label for="managementFee">Management Fee (HKD/sqft/mo)</label>
-                <input type="number" id="managementFee" step="0.1" placeholder="5" value="5" data-shared="managementFee">
+                <input type="number" id="managementFee" step="0.1" placeholder="5" value="5">
                 <span class="error-msg">Must be 0 or greater</span>
               </div>
               <div class="form-group">
                 <label for="capex">CAPEX (HKD/sqft/10yr)</label>
-                <input type="number" id="capex" step="1" placeholder="300" value="300" data-shared="capex">
+                <input type="number" id="capex" step="1" placeholder="300" value="300">
                 <span class="error-msg">Must be 0 or greater</span>
               </div>
               <div class="form-group">
                 <label for="mortgageRate">Rate (%)</label>
-                <input type="number" id="mortgageRate" step="0.1" placeholder="3.5" value="3.5" data-shared="mortgageRate">
+                <input type="number" id="mortgageRate" step="0.1" placeholder="3.5" value="3.5">
                 <span class="error-msg">Must be between 0 and 30</span>
               </div>
               <div class="form-group">
@@ -90,17 +91,17 @@
               </div>
               <div class="form-group">
                 <label for="monthsRenters">Months w/ Renters</label>
-                <input type="number" id="monthsRenters" placeholder="11" value="11" data-shared="monthsRenters">
+                <input type="number" id="monthsRenters" placeholder="11" value="11">
                 <span class="error-msg">Must be between 0 and 12</span>
               </div>
               <div class="form-group">
                 <label for="apprecRate">Property Apprec Rate (%)</label>
-                <input type="number" id="apprecRate" step="0.1" placeholder="3" value="3" data-shared="apprecRate">
+                <input type="number" id="apprecRate" step="0.1" placeholder="3" value="3">
                 <span class="error-msg">Must be between 0 and 20</span>
               </div>
               <div class="form-group">
                 <label for="rentApprecRate">Rent Apprec Rate (%)</label>
-                <input type="number" id="rentApprecRate" step="0.1" placeholder="2" value="2" data-shared="rentApprecRate">
+                <input type="number" id="rentApprecRate" step="0.1" placeholder="2" value="2">
                 <span class="error-msg">Must be between 0 and 20</span>
               </div>
             </fieldset>
@@ -109,12 +110,12 @@
               <legend>Discount Rate</legend>
               <div class="form-group">
                 <label for="discountRate">Discount Rate (%)</label>
-                <input type="number" id="discountRate" step="0.1" placeholder="7" value="7" data-shared="discountRate">
+                <input type="number" id="discountRate" step="0.1" placeholder="7" value="7">
                 <span class="error-msg">Must be between 0 and 30</span>
               </div>
               <div class="form-group">
                 <label for="propertyTaxRate">Property Tax Rate (%)</label>
-                <input type="number" id="propertyTaxRate" step="0.1" placeholder="15" value="15" data-shared="propertyTaxRate">
+                <input type="number" id="propertyTaxRate" step="0.1" placeholder="15" value="15">
                 <span class="error-msg">Must be between 0 and 30</span>
               </div>
             </fieldset>
@@ -142,27 +143,27 @@
               <legend>Property</legend>
               <div class="form-group">
                 <label for="scr-price">Price (M HKD)</label>
-                <input type="number" id="scr-price" step="0.1" placeholder="3.5" value="3.5" data-shared="price">
+                <input type="number" id="scr-price" step="0.1" placeholder="3.5" value="3.5">
               </div>
               <div class="form-group">
                 <label for="scr-size">Size (sq ft)</label>
-                <input type="number" id="scr-size" placeholder="200" value="200" data-shared="size">
+                <input type="number" id="scr-size" placeholder="200" value="200">
               </div>
               <div class="form-group">
                 <label for="scr-rentSqft">Rent/sqft (HKD/mo)</label>
-                <input type="number" id="scr-rentSqft" step="0.01" placeholder="40" value="40" data-shared="rentSqft">
+                <input type="number" id="scr-rentSqft" step="0.01" placeholder="40" value="40">
               </div>
               <div class="form-group">
                 <label for="scr-managementFee">Management Fee (HKD/sqft/mo)</label>
-                <input type="number" id="scr-managementFee" step="0.1" placeholder="5" value="5" data-shared="managementFee">
+                <input type="number" id="scr-managementFee" step="0.1" placeholder="5" value="5">
               </div>
               <div class="form-group">
                 <label for="scr-capex">CAPEX (HKD/sqft/10yr)</label>
-                <input type="number" id="scr-capex" step="1" placeholder="300" value="300" data-shared="capex">
+                <input type="number" id="scr-capex" step="1" placeholder="300" value="300">
               </div>
               <div class="form-group">
                 <label for="scr-mortgageRate">Rate (%)</label>
-                <input type="number" id="scr-mortgageRate" step="0.1" placeholder="3.5" value="3.5" data-shared="mortgageRate">
+                <input type="number" id="scr-mortgageRate" step="0.1" placeholder="3.5" value="3.5">
               </div>
               <div class="form-group">
                 <label for="scr-mortgagePeriod">Period (years)</label>
@@ -182,15 +183,15 @@
               </div>
               <div class="form-group">
                 <label for="scr-monthsRenters">Months w/ Renters</label>
-                <input type="number" id="scr-monthsRenters" placeholder="11" value="11" data-shared="monthsRenters">
+                <input type="number" id="scr-monthsRenters" placeholder="11" value="11">
               </div>
               <div class="form-group">
                 <label for="scr-apprecRate">Property Apprec Rate (%)</label>
-                <input type="number" id="scr-apprecRate" step="0.1" placeholder="3" value="3" data-shared="apprecRate">
+                <input type="number" id="scr-apprecRate" step="0.1" placeholder="3" value="3">
               </div>
               <div class="form-group">
                 <label for="scr-rentApprecRate">Rent Apprec Rate (%)</label>
-                <input type="number" id="scr-rentApprecRate" step="0.1" placeholder="2" value="2" data-shared="rentApprecRate">
+                <input type="number" id="scr-rentApprecRate" step="0.1" placeholder="2" value="2">
               </div>
             </fieldset>
 
@@ -198,11 +199,11 @@
               <legend>Discount Rate</legend>
               <div class="form-group">
                 <label for="scr-discountRate">Discount Rate (%)</label>
-                <input type="number" id="scr-discountRate" step="0.1" placeholder="7" value="7" data-shared="discountRate">
+                <input type="number" id="scr-discountRate" step="0.1" placeholder="7" value="7">
               </div>
               <div class="form-group">
                 <label for="scr-propertyTaxRate">Property Tax Rate (%)</label>
-                <input type="number" id="scr-propertyTaxRate" step="0.1" placeholder="15" value="15" data-shared="propertyTaxRate">
+                <input type="number" id="scr-propertyTaxRate" step="0.1" placeholder="15" value="15">
               </div>
             </fieldset>
 
@@ -236,42 +237,42 @@
               <legend>Property</legend>
               <div class="form-group">
                 <label for="opt-price">Price (M HKD)</label>
-                <input type="number" id="opt-price" step="0.1" placeholder="3.5" value="3.5" data-shared="price">
+                <input type="number" id="opt-price" step="0.1" placeholder="3.5" value="3.5">
                 <span class="error-msg">Must be greater than 0</span>
               </div>
               <div class="form-group">
                 <label for="opt-size">Size (sq ft)</label>
-                <input type="number" id="opt-size" placeholder="200" value="200" data-shared="size">
+                <input type="number" id="opt-size" placeholder="200" value="200">
                 <span class="error-msg">Must be greater than 0</span>
               </div>
               <div class="form-group">
                 <label for="opt-rentSqft">Rent/sqft (HKD/mo)</label>
-                <input type="number" id="opt-rentSqft" step="0.01" placeholder="40" value="40" data-shared="rentSqft">
+                <input type="number" id="opt-rentSqft" step="0.01" placeholder="40" value="40">
                 <span class="error-msg">Must be greater than 0</span>
               </div>
               <div class="form-group">
                 <label for="opt-managementFee">Management Fee (HKD/sqft/mo)</label>
-                <input type="number" id="opt-managementFee" step="0.1" placeholder="5" value="5" data-shared="managementFee">
+                <input type="number" id="opt-managementFee" step="0.1" placeholder="5" value="5">
                 <span class="error-msg">Must be 0 or greater</span>
               </div>
               <div class="form-group">
                 <label for="opt-capex">CAPEX (HKD/sqft/10yr)</label>
-                <input type="number" id="opt-capex" step="1" placeholder="300" value="300" data-shared="capex">
+                <input type="number" id="opt-capex" step="1" placeholder="300" value="300">
                 <span class="error-msg">Must be 0 or greater</span>
               </div>
               <div class="form-group">
                 <label for="opt-mortgageRate">Rate (%)</label>
-                <input type="number" id="opt-mortgageRate" step="0.1" placeholder="3.5" value="3.5" data-shared="mortgageRate">
+                <input type="number" id="opt-mortgageRate" step="0.1" placeholder="3.5" value="3.5">
                 <span class="error-msg">Must be between 0 and 30</span>
               </div>
               <div class="form-group">
                 <label for="opt-apprecRate">Property Apprec Rate (%)</label>
-                <input type="number" id="opt-apprecRate" step="0.1" placeholder="3" value="3" data-shared="apprecRate">
+                <input type="number" id="opt-apprecRate" step="0.1" placeholder="3" value="3">
                 <span class="error-msg">Must be between 0 and 20</span>
               </div>
               <div class="form-group">
                 <label for="opt-rentApprecRate">Rent Apprec Rate (%)</label>
-                <input type="number" id="opt-rentApprecRate" step="0.1" placeholder="2" value="2" data-shared="rentApprecRate">
+                <input type="number" id="opt-rentApprecRate" step="0.1" placeholder="2" value="2">
                 <span class="error-msg">Must be between 0 and 20</span>
               </div>
             </fieldset>
@@ -280,12 +281,12 @@
               <legend>Discount Rate</legend>
               <div class="form-group">
                 <label for="opt-discountRate">Discount Rate (%)</label>
-                <input type="number" id="opt-discountRate" step="0.1" placeholder="7" value="7" data-shared="discountRate">
+                <input type="number" id="opt-discountRate" step="0.1" placeholder="7" value="7">
                 <span class="error-msg">Must be between 0 and 30</span>
               </div>
               <div class="form-group">
                 <label for="opt-propertyTaxRate">Property Tax Rate (%)</label>
-                <input type="number" id="opt-propertyTaxRate" step="0.1" placeholder="15" value="15" data-shared="propertyTaxRate">
+                <input type="number" id="opt-propertyTaxRate" step="0.1" placeholder="15" value="15">
                 <span class="error-msg">Must be between 0 and 30</span>
               </div>
             </fieldset>
@@ -294,7 +295,7 @@
               <legend>Investment</legend>
               <div class="form-group">
                 <label for="opt-monthsRenters">Months w/ Renters</label>
-                <input type="number" id="opt-monthsRenters" placeholder="11" value="11" data-shared="monthsRenters">
+                <input type="number" id="opt-monthsRenters" placeholder="11" value="11">
                 <span class="error-msg">Must be between 0 and 12</span>
               </div>
             </fieldset>
@@ -309,12 +310,112 @@
       </div>
     </div>
 
+    <!-- Buy vs Rent Tab Panel -->
+    <div id="buyvsrent-panel" class="tab-panel" role="tabpanel">
+      <div class="layout">
+        <div class="panel">
+          <form id="buy-vs-rent-form">
+            <fieldset class="form-section">
+              <legend>Property</legend>
+              <div class="form-group">
+                <label for="bvr-price">Price (M HKD)</label>
+                <input type="number" id="bvr-price" step="0.1" placeholder="3.5" value="3.5">
+                <span class="error-msg">Must be greater than 0</span>
+              </div>
+              <div class="form-group">
+                <label for="bvr-size">Size (sq ft)</label>
+                <input type="number" id="bvr-size" placeholder="200" value="200">
+                <span class="error-msg">Must be greater than 0</span>
+              </div>
+              <div class="form-group">
+                <label for="bvr-rentSqft">Rent/sqft (HKD/mo)</label>
+                <input type="number" id="bvr-rentSqft" step="0.01" placeholder="40" value="40">
+                <span class="error-msg">Must be greater than 0</span>
+              </div>
+              <div class="form-group">
+                <label for="bvr-managementFee">Management Fee (HKD/sqft/mo)</label>
+                <input type="number" id="bvr-managementFee" step="0.1" placeholder="5" value="5">
+                <span class="error-msg">Must be 0 or greater</span>
+              </div>
+              <div class="form-group">
+                <label for="bvr-capex">CAPEX (HKD/sqft/10yr)</label>
+                <input type="number" id="bvr-capex" step="1" placeholder="300" value="300">
+                <span class="error-msg">Must be 0 or greater</span>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-section">
+              <legend>Financing</legend>
+              <div class="form-group">
+                <label for="bvr-mortgageRate">Rate (%)</label>
+                <input type="number" id="bvr-mortgageRate" step="0.1" placeholder="3.5" value="3.5">
+                <span class="error-msg">Must be between 0 and 30</span>
+              </div>
+              <div class="form-group">
+                <label for="bvr-mortgagePeriod">Period (years)</label>
+                <input type="number" id="bvr-mortgagePeriod" placeholder="30" value="30">
+                <span class="error-msg">Must be between 1 and 50</span>
+              </div>
+              <div class="form-group">
+                <label for="bvr-downPayment">Down Payment (M HKD)</label>
+                <input type="number" id="bvr-downPayment" step="0.01" placeholder="0.7" value="0.7">
+                <span class="error-msg">Must be between 0 and property price</span>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-section">
+              <legend>Investment</legend>
+              <div class="form-group">
+                <label for="bvr-holdingPeriod">Holding Period (years)</label>
+                <input type="number" id="bvr-holdingPeriod" placeholder="10" value="10">
+                <span class="error-msg">Must be between 1 and 50</span>
+              </div>
+              <div class="form-group">
+                <label for="bvr-apprecRate">Property Apprec Rate (%)</label>
+                <input type="number" id="bvr-apprecRate" step="0.1" placeholder="3" value="3">
+                <span class="error-msg">Must be between 0 and 20</span>
+              </div>
+              <div class="form-group">
+                <label for="bvr-rentApprecRate">Rent Apprec Rate (%)</label>
+                <input type="number" id="bvr-rentApprecRate" step="0.1" placeholder="2" value="2">
+                <span class="error-msg">Must be between 0 and 20</span>
+              </div>
+            </fieldset>
+
+            <fieldset class="form-section">
+              <legend>Discount Rate</legend>
+              <div class="form-group">
+                <label for="bvr-discountRate">Discount / reinvestment rate (%)</label>
+                <input type="number" id="bvr-discountRate" step="0.1" placeholder="7" value="7">
+                <span class="error-msg">Must be between 0 and 30</span>
+              </div>
+            </fieldset>
+
+          </form>
+        </div>
+
+        <div class="panel results-panel">
+          <h2>Buy vs Rent</h2>
+          <div id="buy-vs-rent-results">
+            <div class="placeholder-results">Enter all inputs to see the comparison</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <footer>
       Results are estimates only. Assumptions:
       15% Hong Kong Property Tax (with 20% repairs allowance),
       7% selling costs.
       No rates, insurance, maintenance, or HOA.
       Actual returns may vary.
+      <br><br>
+      <strong>Buy vs Rent tab</strong> (owner-occupier: buying and living in the flat versus
+      renting an equivalent flat): Hong Kong stamp duty (AVD) on purchase — 4.25% up to
+      HKD 3M, 7.5% from HKD 3M to 6M, 15% above HKD 6M; property rates 3% of gross annual rent;
+      7% selling costs if you sell at the horizon; the renter pays 12 months of rent (no
+      vacancy); surplus cash on both paths compounds at the discount rate.
+      Not modelled: insurance, government rent, and major repairs beyond the CAPEX reserve.
     </footer>
   </div>
 

@@ -1,6 +1,7 @@
 import { parseNumber, formatCurrency, formatPercent } from './formatting';
 import { calculate, calculatePropertyTax, CalcValues } from './calculator';
-import { syncSharedInput, SHARED_KEYS } from './shared-state';
+import { syncSharedInput, SHARED_KEYS, type SharedKey } from './shared-state';
+import { commonRules } from './validation';
 
 const calcInputs = {
   price: document.getElementById('price') as HTMLInputElement,
@@ -37,32 +38,16 @@ function validateInputsCalc(): { valid: boolean; values: CalcValues } {
     capex: parseNumber(calcInputs.capex.value),
   };
 
-  const rules: Record<keyof CalcValues, { valid: boolean }> = {
-    price: { valid: vals.price > 0 },
-    size: { valid: vals.size > 0 },
-    rentSqft: { valid: vals.rentSqft > 0 },
-    managementFee: { valid: vals.managementFee >= 0 },
-    mortgageRate: { valid: vals.mortgageRate > 0 && vals.mortgageRate <= 30 },
-    mortgagePeriod: { valid: vals.mortgagePeriod > 0 && vals.mortgagePeriod <= 50 },
-    downPayment: { valid: vals.downPayment > 0 && vals.downPayment <= vals.price },
-    holdingPeriod: { valid: vals.holdingPeriod > 0 && vals.holdingPeriod <= 50 },
-    monthsRenters: { valid: vals.monthsRenters >= 0 && vals.monthsRenters <= 12 },
-    apprecRate: { valid: vals.apprecRate >= 0 && vals.apprecRate <= 20 },
-    rentApprecRate: { valid: vals.rentApprecRate >= 0 && vals.rentApprecRate <= 20 },
-    discountRate: { valid: vals.discountRate > 0 && vals.discountRate <= 30 },
-    propertyTaxRate: { valid: vals.propertyTaxRate > 0 && vals.propertyTaxRate <= 30 },
-    capex: { valid: vals.capex >= 0 },
+  const rules: Record<string, boolean> = {
+    ...commonRules(vals),
+    monthsRenters: vals.monthsRenters >= 0 && vals.monthsRenters <= 12,
+    propertyTaxRate: vals.propertyTaxRate > 0 && vals.propertyTaxRate <= 30,
   };
 
   let allValid = true;
-  for (const [key, rule] of Object.entries(rules)) {
-    const el = calcInputs[key as keyof typeof calcInputs];
-    if (!rule.valid) {
-      el.classList.add('invalid');
-      allValid = false;
-    } else {
-      el.classList.remove('invalid');
-    }
+  for (const [key, valid] of Object.entries(rules)) {
+    calcInputs[key as keyof typeof calcInputs].classList.toggle('invalid', !valid);
+    if (!valid) allValid = false;
   }
 
   return { valid: allValid, values: vals };
@@ -94,7 +79,7 @@ function displayResults(result: ReturnType<typeof calculate>, vals: CalcValues):
         <div class="metric-value ${totalProfitLoss < 0 ? 'negative' : ''}">${formatCurrency(totalProfitLoss)}</div>
       </div>
     </div>
-    <h2 style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: #6b7280; margin-bottom: 12px;">Cash Flow / Year</h2>
+    <h2 class="section-heading">Cash Flow / Year</h2>
     <div class="cashflow-table-container">
       <table class="cashflow-table">
         <thead>
@@ -149,8 +134,8 @@ function updateCalculator(): void {
 export function initCalculator(): void {
   for (const [key, input] of Object.entries(calcInputs)) {
     input.addEventListener('input', () => {
-      if ((SHARED_KEYS as readonly string[]).includes(key)) {
-        syncSharedInput(key as typeof SHARED_KEYS[number], 'calc');
+      if (SHARED_KEYS.includes(key as SharedKey)) {
+        syncSharedInput(key as SharedKey, 'calc');
       }
       updateCalculator();
     });

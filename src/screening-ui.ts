@@ -2,6 +2,7 @@ import { parseNumber } from './formatting';
 import { calculate, CalcValues } from './calculator';
 import type { ScreeningMetrics, MetricScore } from './calculator';
 import { syncSharedInput, SHARED_KEYS, SharedPanel } from './shared-state';
+import { commonRules } from './validation';
 import { loadConfig, saveConfig, resetConfig, getThresholds, validateThresholds, PRESETS } from './threshold-config';
 import type { ThresholdConfig, PresetName, Thresholds, ValidationResult } from './types';
 
@@ -65,22 +66,13 @@ function parseInputs(): { valid: boolean; values: CalcValues } {
     capex: parseNumber(screenInputs.capex.value),
   };
 
-  const valid =
-    vals.price > 0 &&
-    vals.size > 0 &&
-    vals.rentSqft > 0 &&
-    vals.managementFee >= 0 &&
-    vals.mortgageRate > 0 && vals.mortgageRate <= 30 &&
-    vals.mortgagePeriod > 0 && vals.mortgagePeriod <= 50 &&
-    vals.downPayment > 0 && vals.downPayment < vals.price &&
-    vals.holdingPeriod > 0 && vals.holdingPeriod <= 50 &&
-    vals.monthsRenters >= 0 && vals.monthsRenters <= 12 &&
-    vals.apprecRate >= 0 && vals.apprecRate <= 20 &&
-    vals.rentApprecRate >= 0 && vals.rentApprecRate <= 20 &&
-    vals.discountRate > 0 && vals.discountRate <= 30 &&
-    vals.propertyTaxRate > 0 && vals.propertyTaxRate <= 30 &&
-    vals.capex >= 0 &&
-    Object.values(vals).every(v => !isNaN(v));
+  const rules: Record<string, boolean> = {
+    ...commonRules(vals),
+    monthsRenters: vals.monthsRenters >= 0 && vals.monthsRenters <= 12,
+    propertyTaxRate: vals.propertyTaxRate > 0 && vals.propertyTaxRate <= 30,
+  };
+
+  const valid = Object.values(rules).every(Boolean);
 
   return { valid, values: vals };
 }

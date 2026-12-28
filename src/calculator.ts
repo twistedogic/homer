@@ -56,6 +56,9 @@ export type MetricScore = {
   threshold: number;
 };
 
+/** Selling costs (agent fees + closing), as a share of the sale price. */
+export const SELLING_COST_PCT = 7;
+
 export function calculateMortgagePayment(principal: number, annualRate: number, years: number): number {
   const r = annualRate / 100 / 12;
   const n = years * 12;
@@ -90,7 +93,7 @@ export function calculateTerminalValue(
   const remainingBalance = monthsHeld > mortgagePeriod * 12
     ? 0
     : calculateRemainingBalance(principal, mortgageRate, mortgagePeriod, monthsHeld);
-  const sellingCosts = propertySale * 0.07;
+  const sellingCosts = propertySale * SELLING_COST_PCT / 100;
   return propertySale - remainingBalance - sellingCosts;
 }
 

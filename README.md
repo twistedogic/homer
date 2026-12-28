@@ -6,6 +6,11 @@ A simple, browser-based real estate investment calculator for Hong Kong properti
 
 - Calculate Internal Rate of Return (IRR), Net Present Value (NPV), and year-by-year cash flows
 - 12 inputs including Hong Kong Property Tax (15% default)
+- Screening tab with configurable threshold profiles (pass / marginal) for HK screening metrics
+- Optimize tab with a Pareto solver over down payment, rent, and interest rate
+- Buy vs Rent tab — owner-occupier comparison of buying and living in a flat versus renting an
+  equivalent flat: monthly cashflow per year and the wealth gap at the holding period, with
+  stamp duty, property rates, and selling costs included
 - HKD currency formatting
 - Mobile-responsive layout
 - No dependencies — pure HTML, CSS, and JavaScript
@@ -30,3 +35,12 @@ To deploy your own version:
 - 15% Hong Kong Property Tax (with 20% repairs allowance)
 - 7% selling costs (agent fees + closing costs)
 - No property taxes beyond input 12, no insurance, maintenance, or HOA
+
+Buy vs Rent tab (owner-occupier):
+
+- Stamp duty (AVD) on purchase: 4.25% up to HKD 3M, 7.5% from HKD 3M to 6M, 15% above HKD 6M
+- Property rates 3% of gross annual rent
+- 7% selling costs if the flat is sold at the horizon
+- The renter pays 12 months of rent (vacancy is the landlord's cost)
+- Surplus cash on both paths compounds at the discount rate
+- Not modelled: insurance, government rent, major repairs beyond the CAPEX reserve

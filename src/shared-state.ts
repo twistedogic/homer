@@ -5,7 +5,11 @@ export const SHARED_KEYS = [
 
 export type SharedKey = typeof SHARED_KEYS[number];
 
-export type SharedPanel = 'calc' | 'opt' | 'scr';
+export type SharedPanel = 'calc' | 'opt' | 'scr' | 'bvr';
+
+/** DOM id prefix per panel. The calculator's ids are unprefixed. */
+const PANEL_PREFIX: Record<SharedPanel, string> = { calc: '', opt: 'opt', scr: 'scr', bvr: 'bvr' };
+const PANELS = Object.keys(PANEL_PREFIX) as SharedPanel[];
 
 type SharedState = Record<SharedKey, number>;
 type SharedInputMap = Record<SharedKey, Record<SharedPanel, HTMLInputElement | null>>;
@@ -20,20 +24,22 @@ function getPanelInput(id: string, prefix: string): HTMLInputElement | null {
 
 export function initSharedState(): void {
   SHARED_KEYS.forEach(key => {
-    const calcEl = getPanelInput(key, '');
-    const optEl = getPanelInput(key, 'opt');
-    const scrEl = getPanelInput(key, 'scr');
-    const first = calcEl || optEl || scrEl;
+    const inputs = {} as SharedInputMap[SharedKey];
+    let first: HTMLInputElement | null = null;
+    for (const panel of PANELS) {
+      const el = getPanelInput(key, PANEL_PREFIX[panel]);
+      if (!first && el) first = el;
+      inputs[panel] = el;
+    }
     sharedState[key] = parseFloat(first!.value);
-    sharedInputs[key] = { calc: calcEl, opt: optEl, scr: scrEl };
+    sharedInputs[key] = inputs;
   });
 }
 
 export function syncSharedInput(key: SharedKey, sourcePanel: SharedPanel): void {
   const val = parseFloat(sharedInputs[key][sourcePanel]!.value);
   sharedState[key] = val;
-  const panels: SharedPanel[] = ['calc', 'opt', 'scr'];
-  for (const panel of panels) {
+  for (const panel of PANELS) {
     if (panel !== sourcePanel && sharedInputs[key][panel]) {
       sharedInputs[key][panel]!.value = String(val);
     }
