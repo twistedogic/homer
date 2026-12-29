@@ -1,7 +1,8 @@
-import { parseNumber } from './formatting';
+import { parseNumber, formatPercent } from './formatting';
 import { calculate, CalcValues } from './calculator';
 import type { ScreeningMetrics, MetricScore } from './calculator';
 import { syncSharedInput, SHARED_KEYS, SharedPanel } from './shared-state';
+import { renderSummary } from './summary-strip';
 import { commonRules } from './validation';
 import { loadConfig, saveConfig, resetConfig, getThresholds, validateThresholds, PRESETS } from './threshold-config';
 import type { ThresholdConfig, PresetName, Thresholds, ValidationResult } from './types';
@@ -102,10 +103,12 @@ function renderScreening(container: HTMLElement, metrics: ScreeningMetrics, irr:
   const { score } = metrics;
   const irrPct = isNaN(irr) ? 0 : irr * 100;
 
-  const overallClass =
-    score.overall === 'pass' ? 'scr-overall scr-overall--pass' :
-    score.overall === 'marginal' ? 'scr-overall scr-overall--marginal' :
-    'scr-overall scr-overall--fail';
+  const overallModifier =
+    score.overall === 'pass' ? 'scr-overall--pass' :
+    score.overall === 'marginal' ? 'scr-overall--marginal' :
+    'scr-overall--fail';
+
+  const overallClass = 'scr-overall ' + overallModifier;
 
   const overallLabel =
     score.overall === 'pass' ? 'PASS' :
@@ -142,6 +145,11 @@ function renderScreening(container: HTMLElement, metrics: ScreeningMetrics, irr:
       `).join('')}
     </div>
   `;
+
+  renderSummary('scr-summary', [
+    { label: 'Verdict', value: overallLabel, className: overallModifier },
+    { label: 'IRR', value: isNaN(irr) ? '—' : formatPercent(irr) },
+  ]);
 }
 
 function getActiveThresholds(): Thresholds {

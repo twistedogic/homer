@@ -71,4 +71,15 @@ describe('shared state', () => {
     expect(els['opt-rentSqft'].value).toBe('45');
     expect(els['scr-rentSqft'].value).toBe('45');
   });
+
+  it('ignores a half-typed value instead of propagating NaN', async () => {
+    const { syncSharedInput, getSharedValues } = await import('../shared-state');
+    // a number input reports "" while a decimal is half-typed
+    els.price.value = '';
+    syncSharedInput('price', 'calc');
+    expect(els['opt-price'].value).toBe('4.2');
+    expect(els['scr-price'].value).toBe('4.2');
+    expect(els['bvr-price'].value).toBe('4.2');
+    expect(getSharedValues().price).toBe(4.2);
+  });
 });

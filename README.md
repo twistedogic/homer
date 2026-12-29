@@ -12,7 +12,7 @@ A simple, browser-based real estate investment calculator for Hong Kong properti
   equivalent flat: monthly cashflow per year and the wealth gap at the holding period, with
   stamp duty, property rates, and selling costs included
 - HKD currency formatting
-- Mobile-responsive layout
+- Mobile-responsive layout, with a summary of the result pinned to the top while you type
 - No dependencies — pure HTML, CSS, and JavaScript
 
 ## Usage

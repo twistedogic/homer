@@ -1,6 +1,7 @@
-import { parseNumber, formatCurrency } from './formatting';
+import { parseNumber, formatCurrency, formatCompactSignedCurrency } from './formatting';
 import { calculateBuyVsRent, type BuyVsRentValues } from './buy-vs-rent';
 import { syncSharedInput, SHARED_KEYS, type SharedKey } from './shared-state';
+import { renderSummary } from './summary-strip';
 import { commonRules } from './validation';
 
 const BVR_FIELDS = [
@@ -32,7 +33,9 @@ function parseInputs(): { valid: boolean; values: BuyVsRentValues } {
 
   let allValid = true;
   for (const [key, valid] of Object.entries(rules)) {
-    bvrInputs[key as keyof typeof bvrInputs].classList.toggle('invalid', !valid);
+    const input = bvrInputs[key as keyof typeof bvrInputs];
+    // An empty field is not yet wrong: no red paint, but still invalid.
+    input.classList.toggle('invalid', !valid && input.value.trim() !== '');
     if (!valid) allValid = false;
   }
 
@@ -120,6 +123,11 @@ function render(container: HTMLElement, result: ReturnType<typeof calculateBuyVs
   `;
 
   container.innerHTML = html;
+
+  renderSummary('bvr-summary', [
+    { label: `Wealth Gap Y${holdingPeriod} (HKD)`, value: formatCompactSignedCurrency(gap), className: gap < 0 ? 'negative' : '' },
+    { label: `Monthly Δ Y${holdingPeriod} (HKD)`, value: formatCompactSignedCurrency(last.monthlyDelta), className: last.monthlyDelta < 0 ? 'negative' : '' },
+  ]);
 }
 
 function update(): void {

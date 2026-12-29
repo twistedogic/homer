@@ -1,6 +1,7 @@
-import { parseNumber, formatCurrency, formatPercent } from './formatting';
+import { parseNumber, formatCurrency, formatPercent, formatCompactCurrency, formatCompactSignedCurrency } from './formatting';
 import { calculate, calculatePropertyTax, CalcValues } from './calculator';
 import { syncSharedInput, SHARED_KEYS, type SharedKey } from './shared-state';
+import { renderSummary } from './summary-strip';
 import { commonRules } from './validation';
 
 const calcInputs = {
@@ -46,7 +47,9 @@ function validateInputsCalc(): { valid: boolean; values: CalcValues } {
 
   let allValid = true;
   for (const [key, valid] of Object.entries(rules)) {
-    calcInputs[key as keyof typeof calcInputs].classList.toggle('invalid', !valid);
+    const input = calcInputs[key as keyof typeof calcInputs];
+    // An empty field is not yet wrong: no red paint, but still invalid.
+    input.classList.toggle('invalid', !valid && input.value.trim() !== '');
     if (!valid) allValid = false;
   }
 
@@ -122,6 +125,12 @@ function displayResults(result: ReturnType<typeof calculate>, vals: CalcValues):
   `;
 
   resultsContainer.innerHTML = html;
+
+  renderSummary('calc-summary', [
+    { label: 'IRR', value: isNaN(result.irr) ? '—' : formatPercent(result.irr) },
+    { label: 'NPV (HKD)', value: formatCompactCurrency(npvValue), className: npvValue < 0 ? 'negative' : '' },
+    { label: 'Total P/L (HKD)', value: formatCompactSignedCurrency(totalProfitLoss), className: totalProfitLoss < 0 ? 'negative' : '' },
+  ]);
 }
 
 function updateCalculator(): void {

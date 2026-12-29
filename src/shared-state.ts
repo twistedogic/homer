@@ -38,6 +38,8 @@ export function initSharedState(): void {
 
 export function syncSharedInput(key: SharedKey, sourcePanel: SharedPanel): void {
   const val = parseFloat(sharedInputs[key][sourcePanel]!.value);
+  // An empty or half-typed field is not yet a value: never copy NaN to other panels.
+  if (isNaN(val)) return;
   sharedState[key] = val;
   for (const panel of PANELS) {
     if (panel !== sourcePanel && sharedInputs[key][panel]) {

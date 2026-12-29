@@ -50,9 +50,51 @@ header h1 {
   gap: 24px;
 }
 
+/* Mobile summary strip: hidden on wide screens, sticky at the top on phones. */
+.summary-strip {
+  display: none;
+}
+
+.summary-cell {
+  text-align: center;
+  min-width: 0;
+}
+
+.summary-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--metric-label);
+  margin-bottom: 2px;
+}
+
+.summary-value {
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-value.negative {
+  color: var(--error);
+}
+
 @media (max-width: 768px) {
   .layout {
     grid-template-columns: 1fr;
+  }
+
+  .summary-strip {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background: var(--panel-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 4px;
+    margin-bottom: 12px;
   }
 }
 

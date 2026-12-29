@@ -23,6 +23,11 @@
   border-color: #fecaca;
 }
 
+/* Summary strip verdict reuses the overall verdict colours. */
+.summary-value.scr-overall--pass { background: transparent; color: #15803d; }
+.summary-value.scr-overall--marginal { background: transparent; color: #92400e; }
+.summary-value.scr-overall--fail { background: transparent; color: var(--error); }
+
 .scr-overall__label {
   font-size: 12px;
   font-weight: 600;
@@ -151,7 +156,8 @@
   padding: 8px 12px;
   border: 1px solid #d1d5db;
   border-radius: 6px;
-  font-size: 14px;
+  /* 16px keeps iOS Safari from zooming the viewport on focus */
+  font-size: 16px;
   background: white;
   cursor: pointer;
 }
@@ -221,7 +227,8 @@
   padding: 6px 8px;
   border: 1px solid #d1d5db;
   border-radius: 4px;
-  font-size: 14px;
+  /* 16px keeps iOS Safari from zooming the viewport on focus */
+  font-size: 16px;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }

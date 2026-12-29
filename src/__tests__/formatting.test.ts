@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatCurrency, formatPercent, parseNumber, CURRENCY_PREFIX } from '../formatting';
+import { formatCurrency, formatPercent, parseNumber, CURRENCY_PREFIX, formatCompactCurrency, formatCompactSignedCurrency } from '../formatting';
 
 describe('formatCurrency', () => {
   it('formats positive integers with HKD prefix', () => {
@@ -16,6 +16,42 @@ describe('formatCurrency', () => {
 
   it('formats zero correctly', () => {
     expect(formatCurrency(0)).toBe('HKD 0');
+  });
+});
+
+describe('formatCompactCurrency', () => {
+  it('leaves small amounts alone', () => {
+    expect(formatCompactCurrency(940)).toBe('940');
+    expect(formatCompactCurrency(0)).toBe('0');
+  });
+
+  it('abbreviates thousands', () => {
+    expect(formatCompactCurrency(1_000)).toBe('1K');
+    expect(formatCompactCurrency(1_500)).toBe('1.5K');
+    expect(formatCompactCurrency(412_000)).toBe('412K');
+  });
+
+  it('abbreviates millions with one decimal', () => {
+    expect(formatCompactCurrency(1_234_567)).toBe('1.2M');
+    expect(formatCompactCurrency(1_000_000)).toBe('1M');
+  });
+
+  it('keeps the sign on negative amounts', () => {
+    expect(formatCompactCurrency(-1_234_567)).toBe('-1.2M');
+    expect(formatCompactCurrency(-412_000)).toBe('-412K');
+    expect(formatCompactCurrency(-940)).toBe('-940');
+  });
+});
+
+describe('formatCompactSignedCurrency', () => {
+  it('signs positive values', () => {
+    expect(formatCompactSignedCurrency(1_234_567)).toBe('+1.2M');
+    expect(formatCompactSignedCurrency(940)).toBe('+940');
+  });
+
+  it('leaves zero and negatives unsigned', () => {
+    expect(formatCompactSignedCurrency(0)).toBe('0');
+    expect(formatCompactSignedCurrency(-412_000)).toBe('-412K');
   });
 });
 
