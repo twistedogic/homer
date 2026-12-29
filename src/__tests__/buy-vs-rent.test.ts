@@ -69,7 +69,7 @@ function ledgerGaps(vals: BuyVsRentValues): number[] {
 
 /** Gap at the horizon = the last row of the year table. */
 function gapOf(result: BuyVsRentResult): number {
-  return result.years[result.years.length - 1].cumulativeGap;
+  return result.years[result.years.length - 1].wealthGap;
 }
 
 describe('closed form vs monthly ledger', () => {
@@ -78,7 +78,7 @@ describe('closed form vs monthly ledger', () => {
     const ledger = ledgerGaps(DEFAULTS);
     expect(ledger).toHaveLength(result.years.length);
     result.years.forEach((row, i) => {
-      expect(row.cumulativeGap).toBeCloseTo(ledger[i], 1);
+      expect(row.wealthGap).toBeCloseTo(ledger[i], 1);
     });
   });
 
@@ -87,7 +87,7 @@ describe('closed form vs monthly ledger', () => {
     const result = calculateBuyVsRent(vals);
     const ledger = ledgerGaps(vals);
     result.years.forEach((row, i) => {
-      expect(row.cumulativeGap).toBeCloseTo(ledger[i], 1);
+      expect(row.wealthGap).toBeCloseTo(ledger[i], 1);
     });
   });
 
@@ -96,7 +96,7 @@ describe('closed form vs monthly ledger', () => {
     const result = calculateBuyVsRent(vals);
     const ledger = ledgerGaps(vals);
     result.years.forEach((row, i) => {
-      expect(row.cumulativeGap).toBeCloseTo(ledger[i], 1);
+      expect(row.wealthGap).toBeCloseTo(ledger[i], 1);
     });
   });
 });
@@ -168,7 +168,7 @@ describe('gap', () => {
 
   it('matches the final row of the year table', () => {
     const result = calculateBuyVsRent(DEFAULTS);
-    expect(result.years[result.years.length - 1].cumulativeGap).toBeCloseTo(gapOf(result), 6);
+    expect(result.years[result.years.length - 1].wealthGap).toBeCloseTo(gapOf(result), 6);
   });
 
   it('reports the monthly difference at the horizon', () => {

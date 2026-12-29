@@ -45,7 +45,7 @@ function signedCurrency(value: number): string {
 
 function render(container: HTMLElement, result: ReturnType<typeof calculateBuyVsRent>, holdingPeriod: number): void {
   const last = result.years[result.years.length - 1];
-  const gap = last.cumulativeGap;
+  const gap = last.wealthGap;
   const ahead = gap >= 0;
 
   let html = `
@@ -95,7 +95,7 @@ function render(container: HTMLElement, result: ReturnType<typeof calculateBuyVs
             <th>Own /mo</th>
             <th>Rent /mo</th>
             <th>Δ/mo</th>
-            <th>Cumulative gap</th>
+            <th>Wealth gap</th>
           </tr>
         </thead>
         <tbody>
@@ -108,7 +108,7 @@ function render(container: HTMLElement, result: ReturnType<typeof calculateBuyVs
         <td>${formatCurrency(row.ownCostMonthly)}</td>
         <td>${formatCurrency(row.rentMonthly)}</td>
         <td>${signedCurrency(row.monthlyDelta)}</td>
-        <td class="${row.cumulativeGap >= 0 ? 'positive' : 'negative'}">${signedCurrency(row.cumulativeGap)}</td>
+        <td class="${row.wealthGap >= 0 ? 'positive' : 'negative'}">${signedCurrency(row.wealthGap)}</td>
       </tr>
     `;
   }

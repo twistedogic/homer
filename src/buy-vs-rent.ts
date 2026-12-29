@@ -20,7 +20,7 @@ export interface BuyVsRentYear {
   ownCostMonthly: number;
   rentMonthly: number;
   monthlyDelta: number;   // rent - own cost
-  cumulativeGap: number;  // HKD, buyer - renter, at end of year
+  wealthGap: number;  // HKD, buyer - renter, at end of year
 }
 
 export interface BuyVsRentResult {
@@ -129,7 +129,7 @@ export function calculateBuyVsRent(vals: BuyVsRentValues): BuyVsRentResult {
       ownCostMonthly: row.ownCostMonthly,
       rentMonthly: row.rentMonthly,
       monthlyDelta: row.monthlyDelta,
-      cumulativeGap: baseGaps[i],
+      wealthGap: baseGaps[i],
     })),
     stampDuty: duty,
     sensitivity: SENSITIVITY_APPREC_RATES.map(apprecRate => ({

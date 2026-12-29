@@ -76,15 +76,15 @@ The system SHALL deduct Hong Kong stamp duty (AVD) from the buyer's position at 
 - **THEN** the stamp duty charged is 15% of the price
 
 ### Requirement: Monthly cashflow table
-The system SHALL display a per-year cashflow table with, for each year of the holding period: the buyer's monthly ownership cost, the renter's monthly rent, the monthly difference (rent minus ownership cost), and the cumulative wealth gap at the end of that year.
+The system SHALL display a per-year cashflow table with, for each year of the holding period: the buyer's monthly ownership cost, the renter's monthly rent, the monthly difference (rent minus ownership cost), and the wealth gap at the end of that year.
 
 #### Scenario: Table columns
 - **WHEN** the Buy vs Rent results are displayed
-- **THEN** the table shows columns Year | Own /mo | Rent /mo | Δ/mo | Cumulative gap
+- **THEN** the table shows columns Year | Own /mo | Rent /mo | Δ/mo | Wealth gap
 
-#### Scenario: Cumulative gap matches the horizon gap
+#### Scenario: Wealth gap matches the horizon gap
 - **WHEN** the user reads the final row of the table
-- **THEN** its cumulative gap equals the reported wealth gap at the horizon
+- **THEN** its wealth gap equals the reported wealth gap at the horizon
 
 ### Requirement: Appreciation sensitivity
 The system SHALL display the wealth gap at the horizon under appreciation rates of 0%, 1%, 2%, 3%, 4%, and 5%, holding all other inputs at their current values.

@@ -57,7 +57,7 @@ describe('buy vs rent UI', () => {
   });
 
   it('renders the yearly cashflow table', () => {
-    expect(html).toContain('Cumulative gap');
+    expect(html).toContain('Wealth gap');
     expect(html).toContain('HKD 14,313');
     expect(html).toContain('HKD 8,000');
   });
