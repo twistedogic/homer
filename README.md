@@ -13,11 +13,21 @@ A simple, browser-based real estate investment calculator for Hong Kong properti
   stamp duty, property rates, and selling costs included
 - HKD currency formatting
 - Mobile-responsive layout, with a summary of the result pinned to the top while you type
+- Inputs and the active tab persist across reloads — the browser stores them locally, and the
+  "Reset inputs" button in the header puts every field back to its default
 - No dependencies — pure HTML, CSS, and JavaScript
 
 ## Usage
 
 Open `index.html` in any modern browser.
+
+## Stored data
+
+The shared inputs (price, size, rent per sq ft, …) and the active tab are kept in the browser's
+`localStorage` under `homer-inputs-v1`, so Homer reopens on the same tab with the same numbers.
+The screening thresholds are stored separately under `homer-thresholds-v1` and have their own
+reset control. "Reset inputs" restores every property field to its default without changing the
+active tab. Nothing leaves the browser.
 
 ## Deployment
 

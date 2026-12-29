@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
 import { SHARED_KEYS } from '../shared-state';
 
 /** DOM stub covering the shared keys on every panel. */
@@ -7,10 +7,21 @@ function stubEl(id: string, value: string) {
   return {
     id,
     value,
+    defaultValue: value,
     classList: { toggle() {}, add() {}, remove() {}, contains() { return false; } },
     addEventListener() {},
+    dispatchEvent() { return true; },
   };
 }
+
+/** localStorage stub, backed by a plain map. */
+const store = new Map<string, string>();
+const localStorageStub = {
+  getItem: (k: string) => store.get(k) ?? null,
+  setItem: (k: string, v: string) => { store.set(k, v); },
+  removeItem: (k: string) => { store.delete(k); },
+  clear: () => store.clear(),
+};
 
 beforeAll(async () => {
   const defaults: Record<string, string> = {
@@ -33,7 +44,11 @@ beforeAll(async () => {
   els['bvr-rentApprecRate'] = stubEl('bvr-rentApprecRate', '2');
   els['bvr-discountRate'] = stubEl('bvr-discountRate', '7');
 
-  (globalThis as any).document = { getElementById: (id: string) => els[id] ?? null };
+  (globalThis as any).document = {
+    getElementById: (id: string) => els[id] ?? null,
+    querySelectorAll: () => Object.values(els),
+  };
+  (globalThis as any).localStorage = localStorageStub;
 });
 
 describe('shared state', () => {
@@ -81,5 +96,46 @@ describe('shared state', () => {
     expect(els['scr-price'].value).toBe('4.2');
     expect(els['bvr-price'].value).toBe('4.2');
     expect(getSharedValues().price).toBe(4.2);
+  });
+});
+
+describe('persistence', () => {
+  beforeEach(() => {
+    store.clear();
+    vi.resetModules();
+  });
+
+  it('restores a stored value into every panel and seeds the shared state', async () => {
+    store.set('homer-inputs-v1', JSON.stringify({
+      version: 1,
+      values: { price: 4.2 },
+      tab: 'screening',
+    }));
+
+    const { initSharedState, getSharedValues } = await import('../shared-state');
+    initSharedState();
+
+    expect(els.price.value).toBe('4.2');
+    expect(els['opt-price'].value).toBe('4.2');
+    expect(els['scr-price'].value).toBe('4.2');
+    expect(els['bvr-price'].value).toBe('4.2');
+    expect(getSharedValues().price).toBe(4.2);
+    // a key that was not stored keeps its default
+    expect(els.size.value).toBe('200');
+  });
+
+  it('resets every input to its default value', async () => {
+    const { initSharedState, resetInputs } = await import('../shared-state');
+    initSharedState();
+
+    els.price.value = '9.9';
+    els['opt-price'].value = '9.9';
+    els['scr-size'].value = '999';
+
+    resetInputs();
+
+    expect(els.price.value).toBe('3.5');
+    expect(els['opt-price'].value).toBe('3.5');
+    expect(els['scr-size'].value).toBe('200');
   });
 });

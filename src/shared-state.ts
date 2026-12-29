@@ -1,3 +1,5 @@
+import { loadPersisted, seedStore, setValue } from './input-store';
+
 export const SHARED_KEYS = [
   'price', 'size', 'rentSqft', 'managementFee', 'mortgageRate',
   'apprecRate', 'rentApprecRate', 'discountRate', 'propertyTaxRate', 'monthsRenters', 'capex',
@@ -23,6 +25,7 @@ function getPanelInput(id: string, prefix: string): HTMLInputElement | null {
 }
 
 export function initSharedState(): void {
+  const persisted = loadPersisted();
   SHARED_KEYS.forEach(key => {
     const inputs = {} as SharedInputMap[SharedKey];
     let first: HTMLInputElement | null = null;
@@ -31,9 +34,19 @@ export function initSharedState(): void {
       if (!first && el) first = el;
       inputs[panel] = el;
     }
-    sharedState[key] = parseFloat(first!.value);
     sharedInputs[key] = inputs;
+    // Restore the stored value into every panel that carries the key; a missing or
+    // unusable value leaves the field on its HTML default.
+    const restored = persisted?.values[key];
+    if (typeof restored === 'number' && isFinite(restored)) {
+      for (const panel of PANELS) {
+        if (inputs[panel]) inputs[panel]!.value = String(restored);
+      }
+    }
+    sharedState[key] = parseFloat(first!.value);
   });
+  // The stored payload is always a whole scenario: all shared values plus the tab.
+  seedStore({ ...sharedState });
 }
 
 export function syncSharedInput(key: SharedKey, sourcePanel: SharedPanel): void {
@@ -46,6 +59,31 @@ export function syncSharedInput(key: SharedKey, sourcePanel: SharedPanel): void 
       sharedInputs[key][panel]!.value = String(val);
     }
   }
+  setValue(key, val);
+}
+
+/**
+ * Restore every input in every panel to its markup default (`defaultValue`) and let the
+ * panels recalculate through their own `input` listeners. The active tab is untouched.
+ */
+export function resetInputs(): void {
+  document.querySelectorAll<HTMLInputElement>('input').forEach(el => {
+    // The screening thresholds have their own preset and reset controls.
+    if (el.id.startsWith('threshold-')) return;
+    el.value = el.defaultValue;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  const values = {} as SharedState;
+  SHARED_KEYS.forEach(key => {
+    const el = sharedInputs[key] ? Object.values(sharedInputs[key]).find(Boolean) : null;
+    const val = parseFloat(el?.value ?? '');
+    if (!isNaN(val)) {
+      values[key] = val;
+      sharedState[key] = val;
+      setValue(key, val);
+    }
+  });
+  seedStore(values);
 }
 
 export function getSharedValues(): SharedState {

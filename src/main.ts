@@ -5,7 +5,7 @@ import './styles/pareto-table.css';
 import './styles/screening.css';
 import './styles/pwa.css';
 
-import { initSharedState } from './shared-state';
+import { initSharedState, resetInputs } from './shared-state';
 import { initTabs } from './tabs';
 import { initCalculator } from './calculator-ui';
 import { initParetoTableListeners } from './pareto-table';
@@ -20,3 +20,6 @@ initParetoTableListeners();
 initScreening();
 initBuyVsRent();
 initPWA();
+
+// Wired after the panels so the reset events reach every listener.
+document.getElementById('reset-btn')?.addEventListener('click', resetInputs);

@@ -1,4 +1,5 @@
 import { runParetoSolver } from './pareto-table';
+import { loadPersisted, setTab } from './input-store';
 
 export function initTabs(): void {
   const tabBtns = document.querySelectorAll<HTMLButtonElement>('.tab-btn');
@@ -13,6 +14,7 @@ export function initTabs(): void {
     tabPanels.forEach(panel => {
       panel.classList.toggle('active', panel.id === tabName + '-panel');
     });
+    setTab(tabName);
     if (tabName === 'optimize') {
       runParetoSolver();
     }
@@ -21,4 +23,9 @@ export function initTabs(): void {
   tabBtns.forEach(btn => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab!));
   });
+
+  // Reopen where the user left off; the solver runs again if that tab is Optimize.
+  const stored = loadPersisted()?.tab;
+  const known = Array.from(tabBtns).some(btn => btn.dataset.tab === stored);
+  switchTab(known ? stored! : 'calculator');
 }
