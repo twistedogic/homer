@@ -7,7 +7,7 @@ Defines how the shared property inputs and the active tab survive a reload: the 
 ## Requirements
 
 ### Requirement: Shared input values survive a reload
-The system SHALL persist the 12 shared input values — price, size, rent per square foot, management fee, CAPEX, mortgage rate, down payment, appreciation rate, rent appreciation rate, discount rate, property tax rate, and months rented — to `localStorage` under the key `homer-inputs-v1`, and SHALL restore them on load into the corresponding input of every panel that carries that key.
+The system SHALL persist the 13 shared input values — price, size, rent per square foot, management fee, CAPEX, mortgage rate, down payment, mortgage period, appreciation rate, rent appreciation rate, discount rate, property tax rate, and months rented — to `localStorage` under the key `homer-inputs-v1`, and SHALL restore them on load into the corresponding input of every panel that carries that key.
 
 #### Scenario: Typed values come back after a reload
 - **WHEN** the user changes the price to 4.2 in the Calculator tab and reloads the page
@@ -17,17 +17,21 @@ The system SHALL persist the 12 shared input values — price, size, rent per sq
 - **WHEN** the user changes the down payment to 2 in the Screening tab and reloads the page
 - **THEN** the down payment input in the Calculator, Screening, and Buy vs Rent tabs all show 2
 
+#### Scenario: The mortgage period comes back after a reload
+- **WHEN** the user changes the mortgage period to 25 in the Calculator tab and reloads the page
+- **THEN** the mortgage period input in the Calculator, Screening, and Buy vs Rent tabs all show 25
+
 #### Scenario: Untouched fields keep their defaults
 - **WHEN** the user changes only the price and reloads the page
 - **THEN** every other shared input still shows its documented default value
 
 #### Scenario: The stored payload carries the whole scenario
 - **WHEN** the system writes the persisted state
-- **THEN** the stored object contains a version, all 12 shared values, and the active tab
+- **THEN** the stored object contains a version, all 13 shared values, and the active tab
 
 #### Scenario: Panel-local inputs are not restored
-- **WHEN** the user changes the mortgage period in the Calculator tab and reloads the page
-- **THEN** the mortgage period returns to its default value, because mortgage period and holding period are panel-local and are not persisted
+- **WHEN** the user changes the holding period in the Calculator tab and reloads the page
+- **THEN** the holding period returns to its default value, because the holding period is panel-local and is not persisted
 
 ### Requirement: The active tab is restored
 The system SHALL persist the active tab alongside the shared values and SHALL activate that tab when the page loads, falling back to the Calculator tab when no tab has been stored.
@@ -94,8 +98,8 @@ The system SHALL ignore stored state that is missing, is not valid JSON, or carr
 - **THEN** the page loads with the default input values
 
 ### Requirement: Stored state carries only the shared inputs
-The system SHALL write only the 12 shared input values and the active tab to the stored payload, and SHALL ignore any stored key that is not one of the shared inputs.
+The system SHALL write only the 13 shared input values and the active tab to the stored payload, and SHALL ignore any stored key that is not one of the shared inputs.
 
 #### Scenario: An unknown stored key is ignored
-- **WHEN** the stored payload carries a key that is not one of the 12 shared inputs
+- **WHEN** the stored payload carries a key that is not one of the 13 shared inputs
 - **THEN** the key is ignored on load and is not written back to storage

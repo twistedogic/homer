@@ -1,10 +1,13 @@
 import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
-import { SHARED_KEYS } from '../shared-state';
+import { SHARED_KEYS, type SharedKey } from '../shared-state';
 import { STORAGE_KEY } from '../input-store';
 import { stubEl } from './dom-stub';
 
 /** DOM stub covering the shared keys on every panel. */
 const els: Record<string, any> = {};
+
+/** The Optimize panel has no down payment or mortgage period field. */
+const NO_OPT_INPUT = new Set(['downPayment', 'mortgagePeriod']);
 
 /** localStorage stub, backed by a plain map. */
 const store = new Map<string, string>();
@@ -19,11 +22,12 @@ beforeAll(async () => {
   const defaults: Record<string, string> = {
     price: '3.5', size: '200', rentSqft: '40', managementFee: '5', mortgageRate: '3.5',
     apprecRate: '3', rentApprecRate: '2', discountRate: '7', propertyTaxRate: '15',
-    monthsRenters: '11', capex: '300', downPayment: '0.7',
+    monthsRenters: '11', capex: '300', downPayment: '0.7', mortgagePeriod: '30',
   };
   for (const key of SHARED_KEYS) {
     els[key] = stubEl(key, defaults[key]);
-    els['opt-' + key] = stubEl('opt-' + key, defaults[key]);
+    // The Optimize panel sweeps the down payment and the mortgage period, so it has no field for them.
+    if (!NO_OPT_INPUT.has(key)) els['opt-' + key] = stubEl('opt-' + key, defaults[key]);
     els['scr-' + key] = stubEl('scr-' + key, defaults[key]);
   }
   els['bvr-price'] = stubEl('bvr-price', '3.5');
@@ -33,6 +37,7 @@ beforeAll(async () => {
   els['bvr-capex'] = stubEl('bvr-capex', '300');
   els['bvr-mortgageRate'] = stubEl('bvr-mortgageRate', '3.5');
   els['bvr-downPayment'] = stubEl('bvr-downPayment', '0.7');
+  els['bvr-mortgagePeriod'] = stubEl('bvr-mortgagePeriod', '30');
   els['bvr-apprecRate'] = stubEl('bvr-apprecRate', '3');
   els['bvr-rentApprecRate'] = stubEl('bvr-rentApprecRate', '2');
   els['bvr-discountRate'] = stubEl('bvr-discountRate', '7');
@@ -60,6 +65,9 @@ describe('shared state', () => {
     const inputs = getSharedInputs();
     expect(inputs.propertyTaxRate.bvr).toBeNull();
     expect(inputs.monthsRenters.bvr).toBeNull();
+    // the Optimize panel sweeps these two
+    expect(inputs.downPayment.opt).toBeNull();
+    expect(inputs.mortgagePeriod.opt).toBeNull();
   });
 
   it('gives the Calculator panel an input for every shared key', async () => {
@@ -131,25 +139,25 @@ describe('persistence', () => {
     expect(els.size.value).toBe('200');
   });
 
-  it('restores a stored down payment into every panel that has one', async () => {
+  it.each(['downPayment', 'mortgagePeriod'])('restores a stored %s into every panel that has one', async (key) => {
     store.set(STORAGE_KEY, JSON.stringify({
       version: 1,
-      values: { downPayment: 2 },
+      values: { [key]: 20 },
       tab: 'calculator',
     }));
 
     const { initSharedState, syncSharedInput } = await import('../shared-state');
     initSharedState();
 
-    expect(els.downPayment.value).toBe('2');
-    expect(els['scr-downPayment'].value).toBe('2');
-    expect(els['bvr-downPayment'].value).toBe('2');
+    expect(els[key].value).toBe('20');
+    expect(els['scr-' + key].value).toBe('20');
+    expect(els['bvr-' + key].value).toBe('20');
 
     // and the store keeps it
-    els.downPayment.value = '2.5';
-    syncSharedInput('downPayment', 'calc');
+    els[key].value = '25';
+    syncSharedInput(key as SharedKey, 'calc');
     vi.advanceTimersByTime(300);
-    expect(JSON.parse(store.get(STORAGE_KEY)!).values.downPayment).toBe(2.5);
+    expect(JSON.parse(store.get(STORAGE_KEY)!).values[key]).toBe(25);
   });
 
   it('resets every input to its default value', async () => {

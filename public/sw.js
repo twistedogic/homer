@@ -1,4 +1,4 @@
-const CACHE_NAME = 'homer-v6';
+const CACHE_NAME = 'homer-v7';
 const PRECACHE = ['/homer/', '/homer/index.html'];
 
 self.addEventListener('install', event => {
