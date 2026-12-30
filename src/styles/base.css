@@ -71,7 +71,9 @@ header h1 {
 
 .layout {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* minmax(0, 1fr): a grid track must be allowed to shrink below its content's
+     min-content width, or a wide table stretches the card past the phone screen. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 24px;
 }
 
@@ -105,7 +107,7 @@ header h1 {
 
 @media (max-width: 768px) {
   .layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .summary-strip {

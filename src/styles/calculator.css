@@ -94,7 +94,7 @@
 
 .metrics {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 16px;
   margin-bottom: 24px;
 }
@@ -124,6 +124,8 @@
 .cashflow-table-container {
   max-height: 400px;
   overflow-y: auto;
+  /* the cash flow table is wider than a phone: it scrolls inside the card */
+  overflow-x: auto;
   border: 1px solid #e5e7eb;
   border-radius: 4px;
 }
@@ -187,4 +189,20 @@
   text-align: center;
   padding: 40px 20px;
   color: var(--metric-label);
+}
+
+/* Phone: the currency figures have to fit two columns of a phone screen. */
+@media (max-width: 768px) {
+  .metric-value {
+    font-size: 20px;
+  }
+
+  .cashflow-table {
+    font-size: 11px;
+  }
+
+  .cashflow-table th,
+  .cashflow-table td {
+    padding: 6px 8px;
+  }
 }

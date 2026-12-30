@@ -73,13 +73,15 @@
 .scr-table {
   border: 1px solid #e5e7eb;
   border-radius: 8px;
-  overflow: hidden;
+  /* the screening table is wider than a phone: it scrolls inside the card */
+  overflow-y: hidden;
+  overflow-x: auto;
 }
 
 .scr-table__header,
 .scr-table__row {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
   gap: 0;
   align-items: center;
 }
@@ -273,4 +275,12 @@
   color: var(--error);
   font-size: 13px;
   padding: 4px 0;
+}
+
+/* Phone: the threshold label sits above its two boxes instead of beside them. */
+@media (max-width: 768px) {
+  .threshold-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
 }
