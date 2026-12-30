@@ -1,7 +1,7 @@
 import { loadPersisted, seedStore, setValue } from './input-store';
 
 export const SHARED_KEYS = [
-  'price', 'size', 'rentSqft', 'managementFee', 'mortgageRate',
+  'price', 'size', 'rentSqft', 'managementFee', 'mortgageRate', 'downPayment',
   'apprecRate', 'rentApprecRate', 'discountRate', 'propertyTaxRate', 'monthsRenters', 'capex',
 ] as const;
 

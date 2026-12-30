@@ -3,13 +3,19 @@
 ## Purpose
 
 Defines how the shared property inputs and the active tab survive a reload: the versioned `homer-inputs-v1` payload in `localStorage`, the debounced write with its flush on page hide, the restore of the stored scenario into every panel, and the "Reset inputs" control that puts every field back to its markup default.
+
 ## Requirements
+
 ### Requirement: Shared input values survive a reload
-The system SHALL persist the 11 shared input values — price, size, rent per square foot, management fee, CAPEX, mortgage rate, appreciation rate, rent appreciation rate, discount rate, property tax rate, and months rented — to `localStorage` under the key `homer-inputs-v1`, and SHALL restore them on load into the corresponding input of every panel that carries that key.
+The system SHALL persist the 12 shared input values — price, size, rent per square foot, management fee, CAPEX, mortgage rate, down payment, appreciation rate, rent appreciation rate, discount rate, property tax rate, and months rented — to `localStorage` under the key `homer-inputs-v1`, and SHALL restore them on load into the corresponding input of every panel that carries that key.
 
 #### Scenario: Typed values come back after a reload
 - **WHEN** the user changes the price to 4.2 in the Calculator tab and reloads the page
 - **THEN** the price input in the Calculator, Screening, Optimize, and Buy vs Rent tabs all show 4.2
+
+#### Scenario: The down payment comes back after a reload
+- **WHEN** the user changes the down payment to 2 in the Screening tab and reloads the page
+- **THEN** the down payment input in the Calculator, Screening, and Buy vs Rent tabs all show 2
 
 #### Scenario: Untouched fields keep their defaults
 - **WHEN** the user changes only the price and reloads the page
@@ -17,11 +23,11 @@ The system SHALL persist the 11 shared input values — price, size, rent per sq
 
 #### Scenario: The stored payload carries the whole scenario
 - **WHEN** the system writes the persisted state
-- **THEN** the stored object contains a version, all 11 shared values, and the active tab
+- **THEN** the stored object contains a version, all 12 shared values, and the active tab
 
 #### Scenario: Panel-local inputs are not restored
 - **WHEN** the user changes the mortgage period in the Calculator tab and reloads the page
-- **THEN** the mortgage period returns to its default value, because mortgage period, down payment, and holding period are panel-local and are not persisted
+- **THEN** the mortgage period returns to its default value, because mortgage period and holding period are panel-local and are not persisted
 
 ### Requirement: The active tab is restored
 The system SHALL persist the active tab alongside the shared values and SHALL activate that tab when the page loads, falling back to the Calculator tab when no tab has been stored.
@@ -49,8 +55,12 @@ The system SHALL debounce writes to `localStorage` by 300 ms and SHALL flush any
 - **WHEN** the user types a value and closes the tab within 300 ms
 - **THEN** the typed value is present in the persisted state
 
+#### Scenario: A pending write survives the page being hidden
+- **WHEN** the user types a value and then hides the page — switching to another tab or minimising the window — within 300 ms
+- **THEN** the typed value is present in the persisted state
+
 ### Requirement: A reset control restores the documented defaults
-The system SHALL provide a "Reset inputs" control in the header that clears the persisted shared values, restores every input in every panel to its documented default, and leaves the active tab unchanged.
+The system SHALL provide a "Reset inputs" control in the header that re-persists the documented defaults, restores every input in every panel to its documented default, recalculates every panel's results from those defaults, and leaves the active tab unchanged.
 
 #### Scenario: Reset returns every field to its default
 - **WHEN** the user has changed several inputs and activates "Reset inputs"
@@ -64,6 +74,14 @@ The system SHALL provide a "Reset inputs" control in the header that clears the 
 - **WHEN** the user activates "Reset inputs" and then reloads the page
 - **THEN** the inputs still show their default values
 
+#### Scenario: The reset recalculates every panel
+- **WHEN** the user activates "Reset inputs"
+- **THEN** the Calculator, Screening, Optimize, and Buy vs Rent panels all recompute their results from the restored defaults
+
+#### Scenario: A reset solves the frontier once
+- **WHEN** the user activates "Reset inputs" while the Optimize tab is active
+- **THEN** the Pareto frontier is computed once and rendered once
+
 ### Requirement: Unusable stored state falls back to defaults
 The system SHALL ignore stored state that is missing, is not valid JSON, or carries an unsupported version, and SHALL use the documented default values instead.
 
@@ -75,3 +93,9 @@ The system SHALL ignore stored state that is missing, is not valid JSON, or carr
 - **WHEN** the stored value carries a version other than 1
 - **THEN** the page loads with the default input values
 
+### Requirement: Stored state carries only the shared inputs
+The system SHALL write only the 12 shared input values and the active tab to the stored payload, and SHALL ignore any stored key that is not one of the shared inputs.
+
+#### Scenario: An unknown stored key is ignored
+- **WHEN** the stored payload carries a key that is not one of the 12 shared inputs
+- **THEN** the key is ignored on load and is not written back to storage

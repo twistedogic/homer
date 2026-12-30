@@ -19,7 +19,7 @@ beforeAll(async () => {
   const defaults: Record<string, string> = {
     price: '3.5', size: '200', rentSqft: '40', managementFee: '5', mortgageRate: '3.5',
     apprecRate: '3', rentApprecRate: '2', discountRate: '7', propertyTaxRate: '15',
-    monthsRenters: '11', capex: '300',
+    monthsRenters: '11', capex: '300', downPayment: '0.7',
   };
   for (const key of SHARED_KEYS) {
     els[key] = stubEl(key, defaults[key]);
@@ -32,6 +32,7 @@ beforeAll(async () => {
   els['bvr-managementFee'] = stubEl('bvr-managementFee', '5');
   els['bvr-capex'] = stubEl('bvr-capex', '300');
   els['bvr-mortgageRate'] = stubEl('bvr-mortgageRate', '3.5');
+  els['bvr-downPayment'] = stubEl('bvr-downPayment', '0.7');
   els['bvr-apprecRate'] = stubEl('bvr-apprecRate', '3');
   els['bvr-rentApprecRate'] = stubEl('bvr-rentApprecRate', '2');
   els['bvr-discountRate'] = stubEl('bvr-discountRate', '7');
@@ -128,6 +129,27 @@ describe('persistence', () => {
     expect(getSharedValues().price).toBe(4.2);
     // a key that was not stored keeps its default
     expect(els.size.value).toBe('200');
+  });
+
+  it('restores a stored down payment into every panel that has one', async () => {
+    store.set(STORAGE_KEY, JSON.stringify({
+      version: 1,
+      values: { downPayment: 2 },
+      tab: 'calculator',
+    }));
+
+    const { initSharedState, syncSharedInput } = await import('../shared-state');
+    initSharedState();
+
+    expect(els.downPayment.value).toBe('2');
+    expect(els['scr-downPayment'].value).toBe('2');
+    expect(els['bvr-downPayment'].value).toBe('2');
+
+    // and the store keeps it
+    els.downPayment.value = '2.5';
+    syncSharedInput('downPayment', 'calc');
+    vi.advanceTimersByTime(300);
+    expect(JSON.parse(store.get(STORAGE_KEY)!).values.downPayment).toBe(2.5);
   });
 
   it('resets every input to its default value', async () => {
