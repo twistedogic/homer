@@ -65,15 +65,39 @@ The system SHALL report the wealth gap at the holding period as the buyer's net 
 - **THEN** the value equals, within HKD 0.01, the gap obtained by simulating both paths month by month with surplus cash compounded monthly at the discount rate
 
 ### Requirement: Stamp duty on purchase
-The system SHALL deduct Hong Kong stamp duty (AVD) from the buyer's position at purchase, using a tiered rate of 4.25% for a price up to HKD 3M, 7.5% for HKD 3M to 6M, and 15% above HKD 6M, and SHALL treat the stamp duty as cash the renter retains and compounds instead.
+The system SHALL deduct Hong Kong stamp duty (AVD) from the buyer's position at purchase, computed under the progressive residential AVD scale effective 26 February 2026 with marginal relief and rounded up to the nearest HKD 1, and SHALL treat the stamp duty as cash the renter retains and compounds instead. The duty SHALL NOT vary with buyer status or occupancy.
 
 #### Scenario: Stamp duty band applies to price
 - **WHEN** the price is HKD 3.5M
-- **THEN** the stamp duty charged is HKD 262,500 (7.5%)
+- **THEN** the stamp duty charged is HKD 100
 
 #### Scenario: Higher band applies
 - **WHEN** the price is HKD 8M
-- **THEN** the stamp duty charged is 15% of the price
+- **THEN** the stamp duty charged is HKD 240,000 (3%)
+
+#### Scenario: Duty is proportional inside a band
+- **WHEN** the price is HKD 6,000,000
+- **THEN** the stamp duty charged is HKD 135,000 (2.25%)
+
+#### Scenario: Duty follows the top residential band
+- **WHEN** the price is HKD 12,000,000
+- **THEN** the stamp duty charged is HKD 450,000 (3.75%)
+
+#### Scenario: Marginal relief makes the scale continuous
+- **WHEN** the price is HKD 4,323,780
+- **THEN** the stamp duty charged is HKD 64,856, so that the duty at the band boundary does not exceed the duty one HKD higher
+
+#### Scenario: Duty is rounded up to the nearest HKD
+- **WHEN** the computed duty includes a fraction of HKD 1
+- **THEN** the charged duty is rounded up to the next whole HKD
+
+#### Scenario: Buyer status does not change the duty
+- **WHEN** the buyer is a Hong Kong permanent resident acquiring a first residential property, or intends to occupy the property
+- **THEN** the stamp duty charged is the same as for any other residential purchase at that price
+
+#### Scenario: Stamp duty is reported to the buyer
+- **WHEN** the Buy vs Rent results are displayed
+- **THEN** the stamp duty charged is shown as a formatted HKD amount
 
 ### Requirement: Monthly cashflow table
 The system SHALL display a per-year cashflow table with, for each year of the holding period: the buyer's monthly ownership cost, the renter's monthly rent, the monthly difference (rent minus ownership cost), and the wealth gap at the end of that year.
@@ -98,11 +122,15 @@ The system SHALL display the wealth gap at the horizon under appreciation rates 
 - **THEN** it displays the gap for each of the six appreciation rates, making visible that appreciation dominates the outcome
 
 ### Requirement: Documented assumptions
-The system SHALL state the assumptions the Buy vs Rent comparison rests on in the page footer: the tiered stamp duty rates, property rates of 3% of gross rent, selling costs of 7%, and that surplus cash on both paths is compounded at the discount rate.
+The system SHALL state the assumptions the Buy vs Rent comparison rests on in the page footer: the progressive stamp duty scale and the date it took effect, that the duty does not depend on buyer status or occupancy, property rates of 3% of gross rent, selling costs of 7%, and that surplus cash on both paths is compounded at the discount rate.
 
 #### Scenario: Footer lists the stamp duty bands
 - **WHEN** the user reads the footer
-- **THEN** the three stamp duty bands and the property rates and selling costs assumptions are stated
+- **THEN** the stamp duty scale with its effective date is stated, together with the property rates and selling costs assumptions
+
+#### Scenario: Footer states that occupancy does not change the duty
+- **WHEN** the user reads the footer
+- **THEN** it states that stamp duty is the same whether or not the buyer occupies the property
 
 ### Requirement: Validation
 The system SHALL mark an input invalid and withhold results when the price or size is not greater than zero, the mortgage rate is not between 0 and 30, the mortgage period is not between 1 and 50, the down payment is not between 0 and the price, the holding period is not between 1 and 50, the appreciation or rent appreciation rate is outside 0 to 20, the discount rate is not between 0 and 30, or the management fee or CAPEX is negative.

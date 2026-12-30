@@ -48,7 +48,7 @@ To deploy your own version:
 
 Buy vs Rent tab (owner-occupier):
 
-- Stamp duty (AVD) on purchase: 4.25% up to HKD 3M, 7.5% from HKD 3M to 6M, 15% above HKD 6M
+- Stamp duty (AVD) on purchase: the progressive residential scale effective 26 February 2026 — a flat HKD 100 up to HKD 4M, then progressive bands topping out at 6.5%. The duty is the same whether or not you occupy the flat, and does not depend on buyer status.
 - Property rates 3% of gross annual rent
 - 7% selling costs if the flat is sold at the horizon
 - The renter pays 12 months of rent (vacancy is the landlord's cost)

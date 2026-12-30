@@ -39,21 +39,21 @@ describe('buy vs rent UI', () => {
 
   it('renders the gap, the monthly delta and the stamp duty', () => {
     expect(html).toContain('Wealth Gap at Year 10');
-    expect(html).toContain('-HKD 656,617');
+    expect(html).toContain('-HKD 140,436');
     expect(html).toContain('Renting Ahead By');
-    expect(html).toContain('HKD 262,500');
+    expect(html).toContain('HKD 100');
   });
 
   it('fills the mobile summary strip with the compact gap', () => {
     expect(stripHtml).toContain('Wealth Gap Y10 (HKD)');
-    expect(stripHtml).toContain('-656.6K');
+    expect(stripHtml).toContain('-140.4K');
     expect(stripHtml).toContain('Monthly Δ Y10 (HKD)');
   });
 
   it('renders the appreciation sensitivity strip', () => {
     expect(html).toContain('Gap by Appreciation');
-    expect(html).toContain('-HKD 1,776,064');
-    expect(html).toContain('+HKD 270,988');
+    expect(html).toContain('-HKD 1,259,884');
+    expect(html).toContain('+HKD 787,168');
   });
 
   it('renders the yearly cashflow table', () => {

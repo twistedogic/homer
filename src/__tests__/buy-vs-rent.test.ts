@@ -3,7 +3,6 @@ import { calculateMortgagePayment, calculateRemainingBalance, SELLING_COST_PCT }
 import {
   calculateBuyVsRent,
   stampDuty,
-  stampDutyRate,
   PROPERTY_RATES_PCT,
   type BuyVsRentResult,
   type BuyVsRentValues,
@@ -102,23 +101,29 @@ describe('closed form vs monthly ledger', () => {
 });
 
 describe('stamp duty', () => {
-  it('uses 4.25% up to HKD 3M', () => {
-    expect(stampDutyRate(2_500_000)).toBe(0.0425);
-    expect(stampDuty(2_500_000)).toBeCloseTo(106_250, 0);
+  it('charges a flat HKD 100 up to HKD 4M', () => {
+    expect(stampDuty(2_500_000)).toBe(100);
+    expect(stampDuty(3_500_000)).toBe(100);
   });
 
-  it('uses 7.5% between HKD 3M and 6M', () => {
-    expect(stampDutyRate(3_500_000)).toBe(0.075);
-    expect(stampDuty(3_500_000)).toBeCloseTo(262_500, 0);
+  it('charges the proportional bands', () => {
+    expect(stampDuty(6_000_000)).toBe(135_000);  // 2.25%
+    expect(stampDuty(8_000_000)).toBe(240_000);  // 3%
+    expect(stampDuty(12_000_000)).toBe(450_000); // 3.75%
   });
 
-  it('uses 15% above HKD 6M', () => {
-    expect(stampDutyRate(8_000_000)).toBe(0.15);
-    expect(stampDuty(8_000_000)).toBeCloseTo(1_200_000, 0);
+  it('keeps the scale continuous at a marginal-relief boundary', () => {
+    expect(stampDuty(4_323_780)).toBe(64_856);
+    expect(stampDuty(4_323_781)).toBe(64_857);
+  });
+
+  it('rounds a fractional duty up to the next HKD', () => {
+    expect(stampDuty(4_323_781)).toBe(Math.ceil(4_323_781 * 0.015));
+    expect(stampDuty(6_642_861)).toBe(199_286); // 3% of 6,642,861 = 199,285.83
   });
 
   it('reports the stamp duty charged to the buyer', () => {
-    expect(calculateBuyVsRent(DEFAULTS).stampDuty).toBeCloseTo(262_500, 0);
+    expect(calculateBuyVsRent(DEFAULTS).stampDuty).toBe(100);
   });
 });
 

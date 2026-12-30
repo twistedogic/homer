@@ -35,17 +35,33 @@ export const PROPERTY_RATES_PCT = 3;
 export const SENSITIVITY_APPREC_RATES = [0, 1, 2, 3, 4, 5];
 
 /**
- * Hong Kong stamp duty (AVD) by price band. Snapshot of the 2024-25 schedule:
- * update the bands when a Budget changes them.
+ * Hong Kong residential stamp duty (AVD), effective 26 February 2026 (Part 1 of Scale 1 /
+ * Scale 2). Each band is [upper bound, lower bound, base duty, rate on the excess]:
+ * duty = base + rate × (price − lower), with lower = 0 for flat and proportional bands.
+ * Update the table when a Budget changes the schedule.
+ * Sources: https://www.gov.hk/en/residents/taxes/stamp/stamp_duty_rates.htm
+ *          https://www.ird.gov.hk/eng/faq/avd.htm
  */
-export function stampDutyRate(price: number): number {
-  if (price <= 3_000_000) return 0.0425;
-  if (price <= 6_000_000) return 0.075;
-  return 0.15;
-}
+const AVD_BANDS: [number, number, number, number][] = [
+  [4_000_000, 0, 100, 0],
+  [4_323_780, 4_000_000, 100, 0.2],
+  [4_500_000, 0, 0, 0.015],
+  [4_935_480, 4_500_000, 67_500, 0.1],
+  [6_000_000, 0, 0, 0.0225],
+  [6_642_860, 6_000_000, 135_000, 0.1],
+  [9_000_000, 0, 0, 0.03],
+  [10_080_000, 9_000_000, 270_000, 0.1],
+  [20_000_000, 0, 0, 0.0375],
+  [21_739_120, 20_000_000, 750_000, 0.1],
+  [100_000_000, 0, 0, 0.0425],
+  [109_574_470, 100_000_000, 4_250_000, 0.3],
+  [Infinity, 0, 0, 0.065],
+];
 
 export function stampDuty(price: number): number {
-  return price * stampDutyRate(price);
+  const [, lower, base, rate] =
+    AVD_BANDS.find(([upTo]) => price <= upTo) ?? AVD_BANDS[AVD_BANDS.length - 1];
+  return Math.ceil(base + rate * (price - lower));
 }
 
 function monthlyRent(vals: BuyVsRentValues, month: number): number {
