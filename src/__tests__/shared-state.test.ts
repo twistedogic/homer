@@ -1,18 +1,10 @@
-import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 import { SHARED_KEYS } from '../shared-state';
+import { STORAGE_KEY } from '../input-store';
+import { stubEl } from './dom-stub';
 
 /** DOM stub covering the shared keys on every panel. */
 const els: Record<string, any> = {};
-function stubEl(id: string, value: string) {
-  return {
-    id,
-    value,
-    defaultValue: value,
-    classList: { toggle() {}, add() {}, remove() {}, contains() { return false; } },
-    addEventListener() {},
-    dispatchEvent() { return true; },
-  };
-}
 
 /** localStorage stub, backed by a plain map. */
 const store = new Map<string, string>();
@@ -69,6 +61,15 @@ describe('shared state', () => {
     expect(inputs.monthsRenters.bvr).toBeNull();
   });
 
+  it('gives the Calculator panel an input for every shared key', async () => {
+    const { initSharedState, getSharedInputs } = await import('../shared-state');
+    initSharedState();
+    const inputs = getSharedInputs();
+    for (const key of SHARED_KEYS) {
+      expect(inputs[key].calc, `no Calculator input for ${key}`).toBeTruthy();
+    }
+  });
+
   it('syncs a calculator change to the other panels', async () => {
     const { syncSharedInput } = await import('../shared-state');
     els.price.value = '4.2';
@@ -103,10 +104,15 @@ describe('persistence', () => {
   beforeEach(() => {
     store.clear();
     vi.resetModules();
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
   });
 
   it('restores a stored value into every panel and seeds the shared state', async () => {
-    store.set('homer-inputs-v1', JSON.stringify({
+    store.set(STORAGE_KEY, JSON.stringify({
       version: 1,
       values: { price: 4.2 },
       tab: 'screening',
@@ -137,5 +143,74 @@ describe('persistence', () => {
     expect(els.price.value).toBe('3.5');
     expect(els['opt-price'].value).toBe('3.5');
     expect(els['scr-size'].value).toBe('200');
+  });
+
+  it('reaches the panels\' input listeners', async () => {
+    const { initSharedState, resetInputs } = await import('../shared-state');
+    initSharedState();
+
+    const heard: string[] = [];
+    const onCalc = () => heard.push('calc');
+    const onOpt = () => heard.push('opt');
+    els.price.addEventListener('input', onCalc);
+    els['opt-price'].addEventListener('input', onOpt);
+
+    resetInputs();
+
+    expect(heard).toContain('calc');
+    expect(heard).toContain('opt');
+
+    els.price.removeEventListener('input', onCalc);
+    els['opt-price'].removeEventListener('input', onOpt);
+  });
+
+  it('leaves the stored scenario holding the defaults', async () => {
+    const { initSharedState, resetInputs, syncSharedInput } = await import('../shared-state');
+    initSharedState();
+
+    // The Calculator panel wires every shared input to the shared funnel.
+    const wired: [string, () => void][] = [];
+    for (const key of SHARED_KEYS) {
+      const fn = () => syncSharedInput(key, 'calc');
+      els[key].addEventListener('input', fn);
+      wired.push([key, fn]);
+    }
+
+    els.price.value = '9.9';
+    syncSharedInput('price', 'calc');
+    vi.advanceTimersByTime(300);
+    expect(JSON.parse(store.get(STORAGE_KEY)!).values.price).toBe(9.9);
+
+    resetInputs();
+    vi.advanceTimersByTime(300);
+
+    const payload = JSON.parse(store.get(STORAGE_KEY)!);
+    expect(payload.values.price).toBe(3.5);
+    expect(payload.values.size).toBe(200);
+
+    for (const [key, fn] of wired) els[key].removeEventListener('input', fn);
+  });
+
+  it('ignores a stored key outside the shared inputs and never writes it back', async () => {
+    store.set(STORAGE_KEY, JSON.stringify({
+      version: 1,
+      values: { price: 4.2, bogus: 7 },
+      tab: 'calculator',
+    }));
+
+    const { initSharedState, syncSharedInput } = await import('../shared-state');
+    initSharedState();
+
+    expect(els.price.value).toBe('4.2');
+    expect(els['opt-price'].value).toBe('4.2');
+
+    els.price.value = '5';
+    syncSharedInput('price', 'calc');
+    vi.advanceTimersByTime(300);
+
+    const payload = JSON.parse(store.get(STORAGE_KEY)!);
+    expect(payload.values.price).toBe(5);
+    expect(payload.values.bogus).toBeUndefined();
+    expect(Object.keys(payload.values).sort()).toEqual([...SHARED_KEYS].sort());
   });
 });

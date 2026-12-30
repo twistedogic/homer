@@ -6,7 +6,24 @@ let currentSort = { column: 'npv', ascending: false };
 let expandedRows = new Set<number>();
 let cachedPareto: ParetoRow[] = [];
 
+/** A burst of input events (a reset, a paste) must produce one solve, not one per event. */
+const SOLVE_DEBOUNCE_MS = 50;
+let solveTimer: ReturnType<typeof setTimeout> | null = null;
+
+function scheduleSolve(): void {
+  if (solveTimer !== null) clearTimeout(solveTimer);
+  solveTimer = setTimeout(() => {
+    solveTimer = null;
+    runParetoSolver();
+  }, SOLVE_DEBOUNCE_MS);
+}
+
 export function runParetoSolver(): void {
+  // A direct run supersedes a scheduled one.
+  if (solveTimer !== null) {
+    clearTimeout(solveTimer);
+    solveTimer = null;
+  }
   const shared = getSharedValues();
   if (isNaN(shared.price) || isNaN(shared.size) || isNaN(shared.rentSqft) || shared.price <= 0 || shared.size <= 0 || shared.rentSqft <= 0) {
     document.getElementById('optimize-table-container')!.innerHTML =
@@ -167,7 +184,7 @@ export function initParetoTableListeners(): void {
       optEl.addEventListener('input', () => {
         syncSharedInput(key as SharedKey, 'opt');
         if (document.getElementById('optimize-panel')!.classList.contains('active')) {
-          runParetoSolver();
+          scheduleSolve();
         }
       });
     }

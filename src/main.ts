@@ -21,5 +21,4 @@ initScreening();
 initBuyVsRent();
 initPWA();
 
-// Wired after the panels so the reset events reach every listener.
 document.getElementById('reset-btn')?.addEventListener('click', resetInputs);

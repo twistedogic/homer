@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { STORAGE_KEY } from '../input-store';
 
 const TABS = ['calculator', 'screening', 'optimize', 'buyvsrent'];
 
@@ -59,7 +60,7 @@ describe('tabs', () => {
   });
 
   it('restores the stored tab and persists it', async () => {
-    store.set('homer-inputs-v1', JSON.stringify({ version: 1, values: {}, tab: 'screening' }));
+    store.set(STORAGE_KEY, JSON.stringify({ version: 1, values: {}, tab: 'screening' }));
     const { initTabs } = await import('../tabs');
     initTabs();
 
@@ -67,11 +68,11 @@ describe('tabs', () => {
     expect(tabPanels[0].classes.has('active')).toBe(false);
 
     vi.advanceTimersByTime(300);
-    expect(JSON.parse(store.get('homer-inputs-v1')!).tab).toBe('screening');
+    expect(JSON.parse(store.get(STORAGE_KEY)!).tab).toBe('screening');
   });
 
   it('ignores a stored tab that does not exist', async () => {
-    store.set('homer-inputs-v1', JSON.stringify({ version: 1, values: {}, tab: 'nope' }));
+    store.set(STORAGE_KEY, JSON.stringify({ version: 1, values: {}, tab: 'nope' }));
     const { initTabs } = await import('../tabs');
     initTabs();
     expect(tabPanels[0].classes.has('active')).toBe(true);

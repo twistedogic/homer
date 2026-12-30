@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { STORAGE_KEY } from '../input-store';
 
-const KEY = 'homer-inputs-v1';
+const KEY = STORAGE_KEY;
 
 function mockStorage() {
   const data = new Map<string, string>();
@@ -15,6 +16,20 @@ function mockStorage() {
 
 let storage: ReturnType<typeof mockStorage>;
 
+/** Window stub: the store registers its flush listeners at import time. */
+function stubWindow() {
+  const handlers: Record<string, () => void> = {};
+  (globalThis as any).window = {
+    addEventListener: (type: string, fn: () => void) => { handlers[type] = fn; },
+  };
+  return { handlers, fire: (type: string) => handlers[type]?.() };
+}
+
+/** Document stub: carries the visibility state the flush reads. */
+function stubDocument(visibilityState: string) {
+  (globalThis as any).document = { visibilityState };
+}
+
 beforeEach(() => {
   storage = mockStorage();
   (globalThis as any).localStorage = storage;
@@ -24,6 +39,8 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  delete (globalThis as any).window;
+  delete (globalThis as any).document;
 });
 
 describe('input store', () => {
@@ -61,6 +78,17 @@ describe('input store', () => {
     expect(loaded?.values.rentSqft).toBe(210);
   });
 
+  it('parses the stored payload once per session', async () => {
+    storage.setItem(KEY, JSON.stringify({ version: 1, values: { price: 4.2 }, tab: 'screening' }));
+    const { loadPersisted } = await import('../input-store');
+    expect(loadPersisted()?.values.price).toBe(4.2);
+    expect(storage.getItem).toHaveBeenCalledTimes(1);
+
+    storage.setItem(KEY, JSON.stringify({ version: 1, values: { price: 9.9 }, tab: 'calculator' }));
+    expect(loadPersisted()?.values.price).toBe(4.2);
+    expect(storage.getItem).toHaveBeenCalledTimes(1);
+  });
+
   it('debounces writes: two edits in one tick produce a single write', async () => {
     const { setValue } = await import('../input-store');
     setValue('price', 4.2);
@@ -84,6 +112,38 @@ describe('input store', () => {
     flushStore();
     expect(storage.setItem).toHaveBeenCalledTimes(1);
     expect(JSON.parse(storage.data.get(KEY)!).values.price).toBe(5);
+  });
+
+  it('flushes a pending write when the page is unloaded', async () => {
+    const win = stubWindow();
+    const { setValue } = await import('../input-store');
+    setValue('price', 5);
+    expect(storage.setItem).not.toHaveBeenCalled();
+
+    win.fire('pagehide');
+    expect(storage.setItem).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(storage.data.get(KEY)!).values.price).toBe(5);
+  });
+
+  it('flushes a pending write when the page becomes hidden', async () => {
+    const win = stubWindow();
+    stubDocument('hidden');
+    const { setValue } = await import('../input-store');
+    setValue('price', 5);
+
+    win.fire('visibilitychange');
+    expect(storage.setItem).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(storage.data.get(KEY)!).values.price).toBe(5);
+  });
+
+  it('does not flush while the page is visible', async () => {
+    const win = stubWindow();
+    stubDocument('visible');
+    const { setValue } = await import('../input-store');
+    setValue('price', 5);
+
+    win.fire('visibilitychange');
+    expect(storage.setItem).not.toHaveBeenCalled();
   });
 
   it('writes the whole scenario: every shared value plus the tab', async () => {

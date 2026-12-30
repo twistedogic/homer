@@ -16,6 +16,8 @@ const snapshot: { values: Partial<Record<SharedKey, number>>; tab: string } = {
 };
 
 let timer: ReturnType<typeof setTimeout> | null = null;
+/** The parsed payload, cached after the first read: the store is parsed once per session. */
+let cached: PersistedInputs | null | undefined;
 
 function hasStorage(): boolean {
   return typeof localStorage !== 'undefined';
@@ -23,6 +25,12 @@ function hasStorage(): boolean {
 
 /** The stored payload, or null when it is missing, corrupt, or a version we do not know. */
 export function loadPersisted(): PersistedInputs | null {
+  if (cached !== undefined) return cached;
+  cached = readPersisted();
+  return cached;
+}
+
+function readPersisted(): PersistedInputs | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return null;
@@ -84,6 +92,14 @@ function writeNow(): void {
   }
 }
 
+/** A hidden page may never fire `pagehide` — flush the pending write there too. */
+function flushWhenHidden(): void {
+  if (typeof document !== 'undefined' && document.visibilityState === 'hidden') flushStore();
+}
+
 if (typeof window !== 'undefined') {
   window.addEventListener('pagehide', flushStore);
+  // The visibilitychange event is fired at the document; a capture listener on the
+  // window still sees it on the way down.
+  window.addEventListener('visibilitychange', flushWhenHidden, true);
 }

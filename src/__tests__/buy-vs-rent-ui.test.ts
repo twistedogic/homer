@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
+import { stubEl } from './dom-stub';
 
 /**
  * Minimal DOM stub: the app has no DOM test dependency, so the Buy vs Rent UI is
@@ -11,26 +12,9 @@ const VALUES: Record<string, string> = {
   'bvr-rentApprecRate': '2', 'bvr-discountRate': '7',
 };
 
-const listeners: Record<string, () => void> = {};
 const els: Record<string, any> = {};
 let html = '';
 let stripHtml = '';
-
-function stubEl(id: string) {
-  const classes = new Set<string>();
-  return {
-    id,
-    value: VALUES[id] ?? '',
-    classes,
-    classList: {
-      toggle(name: string, on?: boolean) { on ? classes.add(name) : classes.delete(name); },
-      add(name: string) { classes.add(name); },
-      remove(name: string) { classes.delete(name); },
-      contains(name: string) { return classes.has(name); },
-    },
-    addEventListener(_type: string, fn: () => void) { listeners[id] = fn; },
-  };
-}
 
 (globalThis as any).document = {
   getElementById(id: string) {
@@ -39,7 +23,7 @@ function stubEl(id: string) {
         ? { set innerHTML(v: string) { html = v; }, get innerHTML() { return html; } }
         : id === 'bvr-summary'
           ? { set innerHTML(v: string) { stripHtml = v; }, get innerHTML() { return stripHtml; } }
-          : stubEl(id);
+          : stubEl(id, VALUES[id] ?? '');
     }
     return els[id];
   },
@@ -80,34 +64,34 @@ describe('buy vs rent UI', () => {
 
   it('withholds results when an input is invalid', () => {
     els['bvr-managementFee'].value = '-1';
-    listeners['bvr-managementFee']();
+    els['bvr-managementFee'].dispatchEvent({ type: 'input' });
     expect(html).toContain('Enter valid inputs');
   });
 
   it('recalculates when an input changes', () => {
     els['bvr-managementFee'].value = '0';
     els['bvr-apprecRate'].value = '8';
-    listeners['bvr-apprecRate']();
+    els['bvr-apprecRate'].dispatchEvent({ type: 'input' });
     expect(html).toContain('Wealth Gap at Year 10');
     expect(html).toContain('Buying Ahead By');
   });
 
   it('does not paint an empty field as invalid', () => {
     els['bvr-managementFee'].value = '';
-    listeners['bvr-managementFee']();
+    els['bvr-managementFee'].dispatchEvent({ type: 'input' });
     expect(els['bvr-managementFee'].classes.has('invalid')).toBe(false);
     expect(html).toContain('Enter valid inputs');
   });
 
   it('paints an out-of-range value as invalid', () => {
     els['bvr-managementFee'].value = '-1';
-    listeners['bvr-managementFee']();
+    els['bvr-managementFee'].dispatchEvent({ type: 'input' });
     expect(els['bvr-managementFee'].classes.has('invalid')).toBe(true);
   });
 
   it('paints a non-numeric value as invalid', () => {
     els['bvr-managementFee'].value = 'abc';
-    listeners['bvr-managementFee']();
+    els['bvr-managementFee'].dispatchEvent({ type: 'input' });
     expect(els['bvr-managementFee'].classes.has('invalid')).toBe(true);
   });
 });
